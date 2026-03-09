@@ -18,7 +18,7 @@ load_dotenv()
 USERS_DB = {
     "+916299147709": {
         "name": "Ayush Kumar",
-        "email": "ayushkumarrio22@gmail.com",
+        "email": "ayushkumarrio44@gmail.com",
         "ordered_item": "Mechanical Keyboard",
         "price": "$159.00",
         "order_date": "2026-03-05",
@@ -96,17 +96,15 @@ async def pre_call_webhook(request: Request):
 
         # Return dynamic variables to inject into agent's system prompt
         return JSONResponse(status_code=200, content={
-                "customer_name":   user["name"],
-                "customer_email":  user["email"],
-                "ordered_item":    user["ordered_item"],
-                "price":           user["price"],
-                "order_date":      user["order_date"],
-                "shipping_date":   user["shipping_date"],
-                "address":         user["address"],
-                "order_status":    user["status"],
-                "customer_found":  "true"
-            }
-        )
+                "type": "conversation_initiation_client_data",
+                "conversation_config_override": {
+                    "agent": {
+                        "prompt": {
+                            "prompt": f"Customer name is {user['name']}, email is {user['email']}"
+                        }
+                    }
+                }
+            })
 
     # Customer not found
     logger.warning("❌ Customer not found for phone: %s", caller_phone)
@@ -126,4 +124,5 @@ def health_check():
 # ── Entry point ───────────────────────────────────────────────────────────────
 if __name__ == "__main__":
     logger.info("🚀 Pre-call webhook server starting on port 8001 ...")
+
     uvicorn.run(app, host="0.0.0.0", port=8001)
